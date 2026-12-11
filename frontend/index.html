@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Disaster Management &amp; Emergency Resource Allocation Visualizer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="card">
+      <div class="header-top">
+        <div>
+          <div class="badges">
+            <span class="pill">Group 8 &middot; Project Visualizer</span>
+            <span id="backend-status-pill" class="pill pill-info">Checking Python API...</span>
+          </div>
+          <h1>Disaster Management &amp; Emergency Resource Allocation System</h1>
+          <p class="muted">
+            Interactive visualizer for the 8-step workflow, relational record schema, FIFO vs. priority-based lists,
+            input validation, Pandas/NumPy shortage analytics, and weather alert tracking.
+          </p>
+        </div>
+        <div class="header-actions">
+          <button id="btn-theme-toggle" type="button">Light Theme</button>
+          <a id="btn-download-zip" href="/api/download-source" class="btn-link btn-primary">Download Code (.zip)</a>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="subcard">
+          <div class="muted">Active Reports</div>
+          <div id="kpi-reports" class="kpi-value">2</div>
+        </div>
+        <div class="subcard">
+          <div class="muted">Affected Population</div>
+          <div id="kpi-population" class="kpi-value">1,000</div>
+        </div>
+        <div class="subcard">
+          <div class="muted">Pending Queue</div>
+          <div id="kpi-pending" class="kpi-value" style="color: var(--warning);">4</div>
+        </div>
+        <div class="subcard">
+          <div class="muted">Allocation Records</div>
+          <div id="kpi-allocations" class="kpi-value" style="color: var(--success);">1</div>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Visualizer Modules">
+        <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab="workflow">1. Workflow &amp; Data Schema</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="queue">2. Queue, Priority &amp; Validation</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="analytics">3. Stock &amp; Pandas/NumPy Analytics</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="reports">4. Alerts, Teams &amp; Reports</button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: WORKFLOW & SCHEMA -->
+    <section id="panel-workflow" class="tab-panel stack">
+      <div class="grid-12">
+        <div class="card col-7 stack">
+          <div class="row-between">
+            <div>
+              <h2>Overall 8-Step System Workflow</h2>
+              <p class="muted">Click any step (Section 8.3) to inspect its module, output, and linked records.</p>
+            </div>
+            <button id="btn-play-workflow" type="button" class="btn-primary">Auto-Walkthrough</button>
+          </div>
+          <div id="workflow-steps-grid" class="grid-2"></div>
+        </div>
+
+        <div class="card col-5 stack" style="justify-content: space-between;">
+          <div id="workflow-inspector" class="stack"></div>
+          <div class="row-between" style="padding-top: 12px; border-top: 1px solid var(--border);">
+            <span class="muted">Jump to live module:</span>
+            <button id="btn-jump-stage" type="button">Open Module &rarr;</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <div class="row-between">
+          <div>
+            <h2>Core Records &amp; Relational ID Linking</h2>
+            <p class="muted">Select a record entity to trace how Report IDs, Location Codes, Request IDs, and Resource IDs connect.</p>
+          </div>
+          <span id="schema-active-badge" class="pill">Showing all 7 core records</span>
+        </div>
+        <div id="schema-grid" class="grid-4"></div>
+        <div id="schema-link-explain" class="subcard muted">
+          Click any record card above to trace its identifier links and inspect an example record.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: QUEUE, PRIORITY & VALIDATION -->
+    <section id="panel-queue" class="tab-panel hidden">
+      <div class="grid-12">
+        <div class="card col-4 stack">
+          <div>
+            <h2>Submit Emergency Request</h2>
+            <p class="muted">Section 4.1 &amp; 7.1 validation gate before entering the FIFO intake queue.</p>
+          </div>
+
+          <form id="request-form" novalidate>
+            <div class="grid-2" style="gap: 10px;">
+              <div class="form-group">
+                <label for="inp-report">Report ID</label>
+                <input id="inp-report" type="text" value="REP-2026-01" />
+              </div>
+              <div class="form-group">
+                <label for="inp-location">Location Code</label>
+                <input id="inp-location" type="text" value="LOC-01" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="inp-phone">Emergency Contact Number</label>
+              <input id="inp-phone" type="text" value="+91-9845011223" />
+            </div>
+
+            <div class="grid-2" style="gap: 10px;">
+              <div class="form-group">
+                <label for="inp-resource">Relief Category</label>
+                <select id="inp-resource">
+                  <option value="Food">Food</option>
+                  <option value="Water">Water</option>
+                  <option value="Medicines">Medicines</option>
+                  <option value="Other relief materials">Other relief materials</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="inp-qty">Quantity Needed</label>
+                <input id="inp-qty" type="number" value="150" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="inp-urgency">Urgency / Severity Level</label>
+              <select id="inp-urgency">
+                <option value="Critical">Critical (Priority 1)</option>
+                <option value="High">High (Priority 2)</option>
+                <option value="Normal">Normal (Priority 3)</option>
+              </select>
+            </div>
+
+            <div class="row-between" style="margin-top: 8px;">
+              <button type="submit" class="btn-primary" style="flex: 1;">Validate &amp; Enqueue</button>
+              <button id="btn-test-invalid" type="button" class="btn-danger-soft">Test Invalid Input</button>
+            </div>
+          </form>
+
+          <div id="validation-feedback" class="alert-box">
+            <strong>Validation Gate (Section 7.1 &amp; 7.2)</strong>
+            <div style="margin-top: 4px;">Valid reports: <code>REP-2026-01</code>, <code>REP-2026-02</code> &middot; Locations: <code>LOC-01</code>, <code>LOC-02</code>, <code>LOC-03</code>.</div>
+          </div>
+        </div>
+
+        <div class="card col-8 stack">
+          <div class="row-between">
+            <div>
+              <h2>FIFO Queue vs. Priority-Based List</h2>
+              <p class="muted">Compare arrival order (Section 3.2) against urgency + tie-breaker order (Section 3.3).</p>
+            </div>
+            <div class="header-actions">
+              <button id="btn-process-next" type="button" class="btn-success">Process Top Priority Request</button>
+              <button id="btn-reset-sim" type="button">Reset Data</button>
+            </div>
+          </div>
+
+          <div id="allocation-trace" class="alert-box">
+            Click <strong>Process Top Priority Request</strong> to trace Section 4.4 allocation steps.
+          </div>
+
+          <div class="grid-2">
+            <div class="subcard stack">
+              <div class="row-between">
+                <h3>Intake Queue (FIFO)</h3>
+                <span class="pill">Earliest First</span>
+              </div>
+              <div id="fifo-list" class="stack"></div>
+            </div>
+
+            <div class="subcard stack">
+              <div class="row-between">
+                <h3>Priority-Based List</h3>
+                <span class="pill pill-info">Urgency &rarr; Time</span>
+              </div>
+              <div id="priority-list" class="stack"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: STOCK & PANDAS / NUMPY ANALYTICS -->
+    <section id="panel-analytics" class="tab-panel hidden stack">
+      <div class="card stack">
+        <div class="row-between">
+          <div>
+            <h2>Relief Material Stock Tracking (Section 4.3 &amp; 4.5)</h2>
+            <p class="muted">Adjust available stock to test shortages or partial allocations.</p>
+          </div>
+          <span class="muted">Stock balance checked before every allocation</span>
+        </div>
+        <div id="stock-cards" class="grid-4"></div>
+      </div>
+
+      <div class="grid-12">
+        <div class="card col-7 stack">
+          <div class="row-between">
+            <div>
+              <h2>Pandas DataFrame: Affected Locations</h2>
+              <p class="muted">Tabulated population, material requirements, allocated amounts, and remaining gaps.</p>
+            </div>
+            <span class="pill mono">df_locations</span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Location</th>
+                  <th>Area Name</th>
+                  <th class="text-right">Pop.</th>
+                  <th class="text-right">Food Req</th>
+                  <th class="text-right">Water Req</th>
+                  <th class="text-right">Med Req</th>
+                  <th class="text-right">Allocated</th>
+                  <th class="text-right">Remaining</th>
+                </tr>
+              </thead>
+              <tbody id="pandas-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="subcard stack">
+            <div class="row-between">
+              <strong style="font-size: 12px;">NumPy Array Summary (Section 5.2)</strong>
+              <span class="mono muted">np.sum() / np.maximum()</span>
+            </div>
+            <div id="numpy-readout" class="grid-3"></div>
+          </div>
+        </div>
+
+        <div class="card col-5 stack" style="justify-content: space-between;">
+          <div>
+            <h2>Requirement vs. Stock &amp; Shortage</h2>
+            <p class="muted">Live visual comparison across relief material categories.</p>
+          </div>
+          <div class="subcard">
+            <canvas id="analytics-chart" width="460" height="270"></canvas>
+          </div>
+          <div class="header-actions muted" style="font-size: 12px;">
+            <span>&#9632; <span style="color: #3b82f6;">Required</span></span>
+            <span>&#9632; <span style="color: #10b981;">Available</span></span>
+            <span>&#9632; <span style="color: #ef4444;">Shortage</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ALERTS, TEAMS & REPORTS -->
+    <section id="panel-reports" class="tab-panel hidden stack">
+      <div class="grid-12">
+        <div class="card col-6 stack">
+          <div class="row-between">
+            <div>
+              <h2>Public Weather Alerts &amp; Updates</h2>
+              <p class="muted">Kept separate from verified internal reports (Section 6.4 &amp; 6.5).</p>
+            </div>
+            <button id="btn-toggle-alert-status" type="button">Simulate Source Outage</button>
+          </div>
+          <div id="weather-status-bar" class="alert-box"></div>
+          <div id="weather-alerts-list" class="stack"></div>
+        </div>
+
+        <div class="card col-6 stack">
+          <div>
+            <h2>Rescue Teams &amp; Emergency Contacts</h2>
+            <p class="muted">Team availability and linked emergency contacts.</p>
+          </div>
+          <div id="teams-contacts-list" class="stack"></div>
+
+          <div class="stack" style="padding-top: 12px; border-top: 1px solid var(--border);">
+            <div class="row-between">
+              <strong style="font-size: 12px;">File Management &amp; Exception Guard (Section 7.4)</strong>
+              <div class="header-actions">
+                <button id="btn-save-backend" type="button" class="btn-primary">Save / Export JSON</button>
+                <button id="btn-sim-file-error" type="button" class="btn-warning-soft">Simulate Missing File Error</button>
+              </div>
+            </div>
+            <div id="file-exception-log" class="alert-box">
+              Ready. Existing valid records are protected against incomplete saves or missing-file reads.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <div class="row-between">
+          <div>
+            <h2>Resource Allocation Report (Section 8.1)</h2>
+            <p class="muted">Traceable allocation log distinguishing confirmed issues, partial allocations, and shortages.</p>
+          </div>
+          <span id="report-summary-pill" class="pill"></span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Allocation ID</th>
+                <th>Report ID</th>
+                <th>Location</th>
+                <th>Request ID</th>
+                <th>Category</th>
+                <th class="text-right">Requested</th>
+                <th class="text-right">Allocated</th>
+                <th class="text-right">Remaining</th>
+                <th>Status</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="allocation-report-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

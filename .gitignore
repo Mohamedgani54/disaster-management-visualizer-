@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*.tmp
+.DS_Store
+Thumbs.db
+.vscode/
+backend/data/*.json
+frontend/Untitled-1.py
+frontend/import numpy as np.py
